@@ -29,7 +29,7 @@
 
 ## Showcase
 
-![Loot gallery showing saved posts, videos, and web pages alongside collections and filters](docs/images/gallery.png)
+https://github.com/user-attachments/assets/826b87cd-9e02-4a7d-a017-e03991b2649e
 
 *Demo collection from Loot Showcase. The interface is in Indonesian. The sign-out control shown in the demo is absent from the local edition.*
 
