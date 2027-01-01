@@ -1,0 +1,28 @@
+.site-icon { margin-inline-end:6px; vertical-align:-2px; object-fit:contain }
+[role=button] { cursor:pointer }
+.photo-viewer { width:min(92vw,900px); height:min(90vh,920px); border:0; border-radius:14px;
+  background:var(--surface); color:var(--ink); padding:12px; overflow:auto }
+.photo-viewer[open] { display:flex; flex-direction:column; gap:10px }
+.photo-viewer::backdrop { background:#0d1712b8 }
+.photo-viewer>div:first-child { display:flex; align-items:center; gap:8px }
+.photo-viewer strong { margin-right:auto; font-size:14px }
+.photo-viewer button { display:block; padding:7px 12px; border:1px solid var(--line); background:var(--surface);
+  color:var(--ink); cursor:pointer; font:inherit; border-radius:8px }
+.photo-viewer button:hover { background:var(--tint) }
+.photo-stage { flex:1; min-height:0; overflow:auto; border-radius:8px; background:var(--paper) }
+.photo-stage img { display:block; width:100%; height:100%; object-fit:contain; cursor:zoom-in }
+.photo-stage.zoom img { width:auto; height:auto; min-width:100%; cursor:zoom-out }
+.photo-viewer>div:last-child { color:var(--muted); font-size:13px; overflow-wrap:anywhere }
+button.album { position:absolute; top:8px; right:8px; padding:4px 9px; min-height:30px; border:1px solid #ffffff80;
+  background:#11251ee3; color:#fff; font-size:12px; border-radius:20px; font-weight:600 }
+button.album:enabled:hover { background:#164936; color:white }
+[data-view=compact] button.album { right:52px; top:calc(50% + 14px) }
+@media(max-width:600px) {
+  [data-view=compact] button.album { right:38px; top:calc(50% + 7px) }
+}
+.scan-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px }
+#scanCount { font-size:13px; color:var(--muted) }
+#scanProgress { width:100%; accent-color:var(--accent); margin-top:12px }
+body.drop-active::after { content:"Lepas untuk menyimpan gambar"; position:fixed; inset:12px; z-index:20;
+  border:2px dashed var(--accent); color:var(--accent); background:color-mix(in srgb,var(--surface) 95%,transparent);
+  border-radius:18px; display:grid; place-items:center; pointer-events:none; font-size:18px; font-weight:600 }

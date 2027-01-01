@@ -1,0 +1,18 @@
+node_modules/
+dist/
+/Loot-PoC.zip
+.wrangler/
+.dev.vars*
+.env*
+cloud/wrangler.jsonc
+cloud/client_secret*.json
+/loot-personal.json
+/client_secret*.json
+loot-public-oauth*.json
+cloud/instance-*.pub
+loot-self-hosted-oauth*.json
+# Legacy hosted deployment stays local.
+cloud/worker.mjs
+cloud/wrangler.self-hosted.jsonc
+# Keep generated archives out of the source tree.
+*.zip

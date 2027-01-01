@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Koleksi · Loot</title>
+  <link rel="stylesheet" href="src/ui/library/library.css">
+  <link rel="stylesheet" href="src/ui/shared/images.css">
+</head>
+<body class="library">
+  <header>
+    <div class="wrap bar">
+      <div class="identity">
+        <div class="brand">Loot<span>.</span></div>
+        <nav class="library-nav" aria-label="Navigasi Loot">
+          <span aria-current="page">Koleksi</span>
+          <a id="openWrapped" href="wrapped.html" title="Rekap bulanan dan tahunan">Rekap</a>
+        </nav>
+      </div>
+      <div class="search" role="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+        <input type="search" id="query" placeholder="Cari dari ingatan, misalnya kafe anime" aria-label="Cari di koleksi" aria-keyshortcuts="/">
+        <button id="semanticToggle" type="button" aria-label="Pencarian AI lokal" hidden>AI lokal</button>
+        <kbd>/</kbd>
+      </div>
+      <div class="actions">
+        <button id="random" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h2c6 0 7 12 13 12h3m-3-3 3 3-3 3M3 18h2c2 0 3-1 5-4m4-8h7m-3-3 3 3-3 3"/></svg>
+          Acak
+        </button>
+        <details id="manage" name="loot-actions">
+          <summary>Kelola <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+          <div class="menu">
+            <button id="restore" title="Pulihkan dari cadangan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16v4h16v-4M12 15V3m-5 5 5-5 5 5"/></svg>Impor</button>
+            <input id="file" type="file" accept=".json,application/json" hidden>
+            <button id="export" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16v4h16v-4M12 3v12m-5-5 5 5 5-5"/></svg>Ekspor</button>
+            <button id="checkLinks" aria-haspopup="dialog">Periksa tautan</button>
+            <button id="clearOpens" aria-haspopup="dialog" hidden>Hapus riwayat buka</button>
+            <button id="trashToggle">Sampah</button>
+          </div>
+        </details>
+        <button id="settings" title="Pengaturan" aria-label="Pengaturan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h6m4 0h6M4 17h10m4 0h2"/><circle cx="12" cy="7" r="2.5"/><circle cx="16" cy="17" r="2.5"/></svg></button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap collection">
+    <button id="toggleBrowse" aria-controls="browse" aria-expanded="true" aria-label="Tutup filter sumber" title="Tutup filter sumber">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="18" rx="3"/><path d="M9 3v18"/><path class="direction" d="m17 9-3 3 3 3"/></svg>
+    </button>
+    <aside id="browse" aria-labelledby="sourcesTitle">
+      <h2 id="sourcesTitle" class="rail-title">Sumber</h2>
+      <div id="filters" role="group" aria-label="Filter sumber">
+        <button data-source="" aria-pressed="true">Semua</button>
+        <button data-source="Facebook" aria-pressed="false">Facebook</button>
+        <button data-source="Threads" aria-pressed="false">Threads</button>
+        <button data-source="Web" aria-pressed="false">Web</button>
+        <button data-source="Lokal" aria-pressed="false" hidden>Lokal</button>
+      </div>
+      <section id="manual" aria-labelledby="manualTitle">
+        <div class="manual-head">
+          <h2 id="manualTitle" class="rail-title">Koleksi saya</h2>
+          <button id="newCollection" aria-label="Buat koleksi" title="Buat koleksi" aria-haspopup="dialog">+</button>
+        </div>
+        <div id="manualList"></div>
+      </section>
+      <section id="smart" hidden aria-labelledby="smartTitle">
+        <h2 id="smartTitle" class="rail-title" title="Dibuat otomatis dari dua simpanan atau lebih dengan topik serupa">
+          Koleksi pintar
+        </h2>
+        <div id="smartGroups" role="group" aria-labelledby="smartTitle"></div>
+        <button id="smartMore" aria-expanded="false" aria-controls="smartGroups" hidden></button>
+      </section>
+    </aside>
+    <div class="tools">
+      <div class="collection-title">
+        <h1 id="heading">Koleksi</h1>
+        <div class="collection-meta" role="status" aria-atomic="true"><span id="count"></span><span id="browseScope"></span></div>
+      </div>
+      <div class="collection-actions">
+        <button id="selectMode" aria-label="Pilih simpanan" disabled title="Pilih simpanan untuk mengambil poin atau memindahkannya ke Sampah">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="m7 12 3 3 7-7"/></svg>Pilih
+        </button>
+        <button id="showFilters" title="Filter" aria-expanded="false" aria-controls="advanced">
+          <svg class="panel-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="18" rx="3"/><path d="M15 3v18"/><path class="direction" d="m7 9 3 3-3 3"/></svg>
+          <svg class="filter-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M6 12h12M9 19h6"/></svg>Filter<span id="filterCount"></span>
+        </button>
+        <div id="views" role="group" aria-label="Tampilan koleksi">
+          <button id="compact" title="Daftar" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h2m4 0h12M3 12h2m4 0h12M3 19h2m4 0h12"/></svg>Daftar</button>
+          <button id="gallery" title="Galeri" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Galeri</button>
+        </div>
+      </div>
+    </div>
+    <aside id="advanced" hidden aria-labelledby="filterTitle">
+      <div id="filterHeading">
+        <h2 id="filterTitle" class="rail-title">Filter</h2>
+        <button id="reset" title="Atur ulang semua filter dan pencarian" aria-label="Atur ulang filter dan pencarian" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></svg><span>Atur ulang</span>
+        </button>
+      </div>
+      <div class="facets">
+        <div class="facet" id="sortFacet">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h11M3 12h8M3 18h5M18 5v14m-4-4 4 4 4-4"/></svg>
+          <select id="orderBy" aria-label="Urutkan simpanan">
+            <option value="">Urutan bawaan</option><option value="new">Terbaru</option>
+            <option value="old">Terlama</option><option value="popular">Sering dibuka</option>
+            <option value="recent">Terakhir dibuka</option>
+          </select>
+        </div>
+        <div class="facet" id="smartPeriod">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2ZM7 3v4m10-4v4M3 10h18"/></svg>
+          <select id="period" aria-label="Tanggal masuk Loot">
+            <option value="">Semua tanggal</option><option value="1">Hari ini</option><option value="7">7 hari terakhir</option>
+            <option value="30">30 hari terakhir</option><option value="custom">Pilih tanggal</option>
+          </select>
+        </div>
+        <div id="dates" hidden>
+          <label>Dari <input type="date" id="from"></label>
+          <label>Sampai <input type="date" id="until"></label>
+          <span role="alert" id="dateError"></span>
+        </div>
+        <div class="facet">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM17 14a3 3 0 1 1 0 6 3 3 0 1 1 0-6Z"/></svg>
+          <select id="kind" aria-label="Jenis konten">
+            <option value="">Semua jenis</option><option value="text">Teks</option><option value="image">Gambar</option>
+            <option value="video">Video</option><option value="quote">Kutipan</option><option value="web">Halaman web</option>
+            <option value="offline">Salinan offline</option>
+          </select>
+        </div>
+        <div class="facet">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v8l9 9 9-9-9-9H4a1 1 0 0 0-1 1ZM8 7a1 1 0 1 0 0 2 1 1 0 1 0 0-2Z"/></svg>
+          <select id="topic" aria-label="Topik"><option value="">Semua topik</option></select>
+        </div>
+      </div>
+      <div class="quick-filters">
+        <button id="opens" aria-pressed="false" title="Simpanan yang pernah dibuka lewat Loot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2-6L3 9m0-6v6h6M12 7v5l4 2"/></svg>Riwayat buka</button>
+        <button id="deadLinks" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6 2-2a3 3 0 0 1 5 5l-4 4M10 18l-2 2a3 3 0 0 1-5-5l4-4M4 4l16 16"/></svg>Tautan mati</button>
+        <button id="favorites" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 3 12C-2 5 7 0 12 6c5-6 14-1 9 6Z"/></svg>Favorit</button>
+        <button id="gems" aria-pressed="false" title="Tautan yang disimpan dan tidak dibuka lewat Loot selama setidaknya 30 hari"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12l4 6-10 11L2 10zM2 10h20M9 4l-2 6 5 11 5-11-2-6"/></svg>Lama tak dibuka</button>
+      </div>
+      <div id="exploreActions">
+        <button id="findClusters" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="7" r="4"/><circle cx="18" cy="7" r="4"/><circle cx="12" cy="18" r="4"/></svg>Kelompok otomatis</button>
+        <button id="findVisual" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="17" height="16" rx="3"/><path d="m3 15 5-5 4 4m6 4 4 4"/><circle cx="16" cy="16" r="4"/></svg>Cari dengan gambar</button>
+      </div>
+      <button id="operatorHelp" aria-haspopup="dialog">Panduan pencarian</button>
+    </aside>
+    <div class="results">
+      <p id="trashInfo" hidden>Simpanan bisa dipulihkan selama 30 hari. Setelah itu, isinya dihapus permanen dari Loot.</p>
+      <p id="applied"></p>
+      <p id="naturalHint" role="status"></p>
+      <div id="exploreScope" hidden><span></span><button id="endExplore">Keluar</button></div>
+      <p id="smartInsight" role="status" hidden></p>
+      <div id="selection" hidden>
+        <div class="selection-info">
+          <label title="Ctrl+A untuk memilih semua hasil yang terlihat"><input type="checkbox" id="selectAll" aria-keyshortcuts="Control+A Meta+A"><span id="selectLabel">Pilih semua hasil</span></label>
+          <span id="selectedCount" role="status"></span>
+          <span id="hiddenSelection" hidden><span id="hiddenCount"></span> <button id="revealSelection">Tampilkan semua</button></span>
+        </div>
+        <div class="selection-actions">
+          <button id="bulkCollect" aria-haspopup="dialog" disabled>Tambah ke koleksi</button>
+          <button id="bulkOffline" disabled>Simpan offline</button>
+          <button id="bulkRemove" class="danger" disabled>Pindahkan ke Sampah</button>
+          <button id="cancelSelect" aria-keyshortcuts="Escape" title="Batalkan pilihan (Esc)">Batal</button>
+          <button id="bulkRestore" class="primary" hidden>Pulihkan</button>
+          <button id="bulkSummarize" class="primary" aria-haspopup="dialog" aria-controls="bulkSummaryDialog" aria-describedby="selectionHint" aria-keyshortcuts="Control+Enter Meta+Enter" title="Ambil poin dari pilihan (Ctrl+Enter)" hidden disabled>Ambil poin</button>
+        </div>
+        <p id="selectionHint"></p>
+      </div>
+      <div id="status" role="status"></div>
+      <div id="transcriptStatus" role="status"></div>
+      <input id="transcriptFile" type="file" accept=".vtt,.srt" hidden>
+      <section id="gemSpot" hidden aria-label="Lama tak dibuka">
+        <div id="gemPreview" aria-live="polite"></div>
+        <button id="nextGem" title="Saran berikutnya" aria-label="Saran berikutnya">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
+        <button id="allGems">Lihat semua</button>
+      </section>
+      <div id="cards" data-view="compact"></div>
+      <section id="empty" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1Z"/><path d="M9 10h6m-3-3v6"/></svg>
+        <h2 id="emptyTitle"></h2><p id="emptyText"></p>
+        <button id="chooseSources" hidden>Pilih sumber</button>
+      </section>
+    </div>
+  </main>
+  <template id="photoIcon">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8" cy="9" r="1.5"/><path d="m4 17 4-4 3 3 5-6 5 6"/></svg>
+  </template>
+  <template id="transcriptActions">
+    <button class="edit-transcript">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M6 11h3m3 0h6M6 15h7m3 0h2"/></svg>
+    </button>
+    <button class="remove-transcript">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M8 12h8"/></svg>
+    </button>
+  </template>
+  <template id="card">
+    <article>
+      <div class="tile">
+        <a class="content" target="_blank" rel="noopener noreferrer"></a>
+        <div class="meta">
+          <div class="origin"><span class="site"></span><time></time></div>
+          <details class="card-actions" name="loot-actions">
+            <summary><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></summary>
+            <div class="menu">
+              <button class="pinned"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 3 7 7-4 1-4 5v4l-9-9h4l5-4Z M8 16l-5 5"/></svg></button>
+              <button class="favorite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 3 12C-2 5 7 0 12 6c5-6 14-1 9 6Z"/></svg></button>
+              <button class="copy-quote" title="Salin kutipan">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V3H3v13h2"/></svg>
+              </button>
+              <button class="edit-note" title="Catatan pribadi">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14a1 1 0 0 1 1 1v11l-6 6H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm9 18v-6h6M8 8h8m-8 4h5"/></svg>
+              </button>
+              <button class="card-links" aria-haspopup="dialog" aria-controls="linksDialog">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 14 4-4M8 10l-4 4a4.2 4.2 0 0 0 6 6l4-4m-4-8 4-4a4.2 4.2 0 0 1 6 6l-4 4"/></svg>
+              </button>
+              <button class="summarize" title="Ringkas kartu">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h14M4 11h10M4 16h7M17 12l1 3 3 1-3 1-1 3-1-3-3-1 3-1Z"/></svg>
+              </button>
+              <button class="edit" title="Ubah topik">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h9l9 9-9 9-9-9Z"/><circle cx="8" cy="8" r="1.4"/></svg>
+              </button>
+              <button class="standalone">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14 7 17a4 4 0 0 1-5-6l3-3M14 10l3-3a4 4 0 0 1 5 6l-3 3M8 12h8"/><path class="break-link" d="M10 4l1 3m2 10 1 3"/></svg>
+              </button>
+              <button class="delete" title="Pindahkan ke Sampah">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3m-9 0 1 15h10l1-15m-9 4 0.5 7m5-7-.5 7"/></svg>
+              </button>
+            </div>
+          </details>
+        </div>
+      </div>
+    </article>
+  </template>
+  <dialog id="linksDialog" aria-labelledby="linksTitle">
+    <div class="settings-head"><h2 id="linksTitle">Tautan di kartu</h2><button id="closeLinks" autofocus>Tutup</button></div>
+    <ul id="cardLinks"></ul>
+  </dialog>
+  <dialog id="postReader" aria-labelledby="postReaderTitle">
+    <div class="settings-head">
+      <strong id="postReaderTitle">Postingan offline</strong>
+      <button id="closePostReader" autofocus>Tutup</button>
+    </div>
+    <div id="postBody"></div>
+    <div class="actions">
+      <button id="refreshPost">Perbarui dari kartu</button>
+      <button class="danger" id="removePost">Hapus salinan</button>
+    </div>
+    <p id="postStatus" role="status"></p>
+  </dialog>
+  <dialog id="articleDialog" aria-labelledby="articleTitle">
+    <div class="settings-head">
+      <strong>Artikel offline</strong>
+      <button id="summarizeArticle" aria-haspopup="dialog" aria-controls="summaryDialog" disabled>Ringkas artikel</button>
+      <button id="closeArticle" autofocus>Tutup</button>
+    </div>
+    <h2 id="articleTitle"></h2>
+    <div class="article-info">
+      <span id="articleSource"></span>
+      <span id="articleMeta"></span>
+      <button class="danger" id="removeArticle">Hapus salinan</button>
+    </div>
+    <p id="articleStatus" role="status"></p>
+    <div id="articleBody"></div>
+  </dialog>
+  <dialog id="noteDialog" aria-labelledby="noteTitle">
+    <div class="settings-head"><h2 id="noteTitle">Catatan pribadi</h2><button id="closeNote">Tutup</button></div>
+    <textarea aria-labelledby="noteTitle" autofocus id="personalNote" rows="5" maxlength="4000" placeholder="Kenapa kamu menyimpan ini?"></textarea>
+    <div class="actions"><span id="noteStatus" role="status"></span><button id="saveNote" class="primary" disabled>Simpan catatan</button></div>
+  </dialog>
+  <dialog id="summaryDialog" aria-labelledby="summaryTitle">
+    <div class="settings-head">
+      <div class="summary-head-title"><h2 id="summaryTitle">Ringkasan</h2><span id="summaryEngine" class="summary-badge" hidden></span></div>
+      <button id="closeSummary" autofocus>Tutup</button>
+    </div>
+    <p id="summaryMeta"></p>
+    <label id="summaryNoteOption" hidden><input type="checkbox" id="summaryIncludeNote"> Sertakan catatan pribadi dalam ringkasan dan salinan</label>
+    <p id="summaryNotice" hidden></p>
+    <p id="summaryStatus" role="status"></p>
+    <ul id="summaryPoints"></ul>
+    <p id="summaryFacts" hidden></p>
+    <div class="actions">
+      <button id="copySummary" disabled>Salin</button>
+      <button id="saveSummaryNote" class="primary" disabled>Simpan ke catatan</button>
+    </div>
+  </dialog>
+  <dialog id="bulkSummaryDialog" aria-labelledby="bulkSummaryTitle" aria-describedby="bulkSummaryStatus">
+    <div class="settings-head">
+      <h2 id="bulkSummaryTitle">Poin per simpanan</h2>
+      <button id="bulkSummaryClose" autofocus>Tutup</button>
+    </div>
+    <p id="bulkSummaryStatus" role="status"></p>
+    <p id="bulkSummaryNotice" hidden></p>
+    <progress id="bulkSummaryProgress" aria-label="Kartu yang sudah diproses" hidden></progress>
+    <div id="bulkSummaryResults" role="region" aria-label="Poin dan sumber" tabindex="0" hidden></div>
+    <div class="actions">
+      <button id="bulkSummaryEdit" hidden>Ubah pilihan</button>
+      <button id="bulkSummaryCancel" hidden>Batalkan</button>
+      <button id="bulkSummaryRetry" hidden>Coba lagi</button>
+      <button id="bulkSummaryCopy" class="primary" hidden>Salin poin dan sumber</button>
+    </div>
+  </dialog>
+  <dialog id="exploreDialog" class="intelligence" aria-labelledby="exploreTitle">
+    <h2 id="exploreTitle"></h2>
+    <p id="exploreInfo"></p>
+    <input id="visualFile" type="file" accept="image/png,image/jpeg,image/webp" aria-label="Gambar acuan" hidden>
+    <progress id="exploreProgress" aria-label="Progres pencarian" hidden></progress>
+    <p id="exploreStatus" role="status"></p>
+    <div id="clusterList"></div>
+    <div class="actions"><button id="exploreClose">Tutup</button><button id="explorePartial" hidden>Lihat hasil sementara</button><button id="exploreStart" class="primary">Cari</button></div>
+  </dialog>
+  <dialog id="languageDialog" class="intelligence" aria-labelledby="languageTitle">
+    <h2 id="languageTitle">Terjemahkan kartu</h2>
+    <p>Gunakan model lokal browser. Saat pertama dipakai, browser mungkin mengunduh paket bahasa.</p>
+    <div class="language-pair">
+      <label>Dari<select id="languageFrom"><option value="">Deteksi otomatis</option></select></label>
+      <label>Ke<select id="languageTo"></select></label>
+    </div>
+    <p id="languageOriginal" dir="auto"></p>
+    <p id="languageStatus" role="status"></p>
+    <div id="translation" dir="auto"></div>
+    <div class="actions"><button id="languageClose">Tutup</button><button id="copyTranslation" hidden>Salin</button><button id="translate" class="primary">Terjemahkan</button></div>
+  </dialog>
+  <dialog id="asrDialog" class="intelligence" aria-labelledby="asrTitle">
+    <h2 id="asrTitle">Transkripsi lokal</h2>
+    <p id="asrCard"></p>
+    <p>Pilih file video atau audio milikmu yang sesuai dengan kartu. Biarkan tab terbuka selama pemutaran. Browser mungkin perlu mengunduh paket bahasa.</p>
+    <label>Bahasa audio<select id="asrLang">
+      <option value="id-ID">Indonesia</option><option value="en-US">Inggris (AS)</option><option value="en-GB">Inggris (Britania)</option>
+      <option value="ja-JP">Jepang</option><option value="es-ES">Spanyol</option><option value="fr-FR">Prancis</option><option value="de-DE">Jerman</option>
+    </select></label>
+    <input id="asrFile" type="file" accept="video/*,audio/*" aria-label="Video atau audio lokal">
+    <progress id="asrProgress" hidden aria-label="Progres transkripsi"></progress>
+    <p id="asrStatus" role="status"></p>
+    <div id="asrPreview"></div>
+    <div class="actions"><button id="asrClose">Tutup</button><button id="asrStart" class="primary">Mulai</button><button id="asrSave" class="primary" hidden>Simpan transkrip</button></div>
+  </dialog>
+  <dialog id="organizeDialog" aria-labelledby="organizeTitle">
+    <form id="organizeForm">
+      <h2 id="organizeTitle"></h2>
+      <p id="organizeHint"></p>
+      <div id="membership"></div>
+      <label><span id="fieldLabel"></span><input id="organizeValue" type="text" autocomplete="off"></label>
+      <p id="organizeError" role="alert"></p>
+      <div class="actions">
+        <button type="button" id="organizeRemove" class="danger"></button>
+        <button type="button" id="organizeCancel">Batal</button>
+        <button class="primary" id="organizeSave">Simpan</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="checkDialog" aria-labelledby="checkTitle">
+    <h2 id="checkTitle">Periksa tautan</h2>
+    <p id="checkScope"></p>
+    <progress id="checkProgress" hidden aria-label="Tautan diperiksa"></progress>
+    <p role="status" id="checkStatus"></p>
+    <div class="actions">
+      <button id="checkClose">Tutup</button>
+      <button id="checkStart" class="primary">Mulai</button>
+    </div>
+  </dialog>
+  <dialog id="operators" aria-labelledby="operatorsTitle">
+    <h2 id="operatorsTitle">Cari di koleksi</h2>
+    <p>Coba kalimat Indonesia atau gabungkan kata kunci dan filter. Klik contoh untuk menambahkannya ke pencarian.</p>
+    <div id="operatorExamples">
+      <button>video dari YouTube yang belum dibuka</button><button>gambar dari Threads minggu lalu</button>
+      <button>source:threads</button><button>type:video</button><button>from:@nama</button>
+      <button>tag:teknologi</button><button>site:github.com</button><button>collection:"Ide desain"</button>
+      <button>is:favorite</button><button>is:pinned</button><button>is:offline</button><button>is:opened</button>
+      <button>is:dead</button><button>is:unknown</button><button>-type:image</button>
+      <button>after:2026-01-01</button><button>before:2027-01-01</button>
+    </div>
+    <p>Gunakan tanda minus untuk mengecualikan filter. Tanggal mengikuti waktu simpan, mulai dari after hingga sebelum before.</p>
+    <form method="dialog" class="actions"><button>Tutup</button></form>
+  </dialog>
+  <dialog id="prompt" aria-labelledby="promptTitle" aria-describedby="promptText">
+    <form method="dialog">
+      <h2 id="promptTitle"></h2><p id="promptText"></p>
+      <div class="actions"><button value="cancel" autofocus>Batal</button><button id="confirm" value="confirm" class="primary"></button></div>
+    </form>
+  </dialog>
+  <dialog id="settingsDialog" aria-labelledby="settingsTitle">
+    <div class="settings-head">
+      <button id="backToSettings" aria-label="Kembali ke Pengaturan" title="Kembali ke Pengaturan" hidden>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+      </button>
+      <h2 id="settingsTitle">Pengaturan</h2>
+      <button id="closeSettings" autofocus>Tutup</button>
+    </div>
+    <div id="settingsMain">
+      <label class="theme">Tema <select id="theme"><option value="system">Ikuti sistem</option><option value="light">Terang</option><option value="dark">Gelap</option></select></label>
+      <h3>Simpan otomatis dari situs</h3>
+      <p>Pilih situs untuk menyalin postingan saat kamu menekan Simpan. Muat ulang tab situs setelah mengubah izin.</p>
+      <div id="siteChoices"></div>
+      <p id="siteStatus" role="status"></p>
+      <h3>Sumber data</h3>
+      <div class="bookmark-row">
+        <strong>Bookmark browser</strong>
+        <span id="bookmarkState">Memeriksa…</span>
+      </div>
+      <p>Jika diaktifkan, bookmark baru otomatis masuk ke Loot. Pratinjau diambil dari tab aktif jika tersedia. Salinan di Loot tetap ada saat bookmark dihapus dari browser.</p>
+      <button id="toggleBookmarks">Aktifkan bookmark</button>
+      <button id="importBookmarks" aria-describedby="bookmarkStatus">Impor bookmark lama</button>
+      <p id="bookmarkStatus" role="status"></p>
+      <button id="socialImport" aria-controls="platformSources">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
+        <span>Impor dari media sosial<small>Simpanan lama atau dari HP</small></span>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
+      <p>Simpanan baru di Instagram, TikTok, YouTube, dan X otomatis masuk saat kamu menyimpan lewat browser ini.</p>
+      <h3>Pemrosesan lokal</h3>
+      <label class="option">
+        <span><b id="ocrEnabledLabel">Baca teks dalam gambar</b><small id="ocrEnabledHelp">Cari tulisan pada foto dan tangkapan layar.</small></span>
+        <input type="checkbox" role="switch" id="ocrEnabled" aria-labelledby="ocrEnabledLabel" aria-describedby="ocrEnabledHelp">
+      </label>
+      <label class="option">
+        <span><b id="visionEnabledLabel">Kenali objek dengan AI</b><small id="visionEnabledHelp">Kenali objek seperti kucing atau mobil. Memakai CPU tambahan.</small></span>
+        <input type="checkbox" role="switch" id="visionEnabled" aria-labelledby="visionEnabledLabel" aria-describedby="visionEnabledHelp">
+      </label>
+      <label class="option">
+        <span><b id="semanticEnabledLabel">Pencarian semantik</b><small id="semanticEnabledHelp">Cari berdasarkan makna di Koleksi dan popup. Model hanya dimuat saat kamu mencari.</small></span>
+        <input type="checkbox" role="switch" id="semanticEnabled" aria-labelledby="semanticEnabledLabel" aria-describedby="semanticEnabledHelp">
+      </label>
+      <p id="semanticStatus" role="status"></p>
+      <h3>Koleksi lama</h3>
+      <label class="option">
+        <span><b id="batteryLabel">Mode hemat baterai</b><small id="batteryHelp">Pindai koleksi lama hanya saat daya tersambung. Simpanan baru dan hasil sync tetap diproses.</small></span>
+        <input type="checkbox" role="switch" id="batterySaver" aria-labelledby="batteryLabel" aria-describedby="batteryHelp">
+      </label>
+      <label class="option">
+        <span><b id="idleScanLabel">Jeda otomatis saat perangkat aktif</b><small id="idleScanHelp">Setelah kamu memulai pemindaian, Loot menunggu 60 detik tanpa aktivitas dengan layar tidak terkunci.</small></span>
+        <input type="checkbox" role="switch" id="idleScan" aria-labelledby="idleScanLabel" aria-describedby="idleScanHelp">
+      </label>
+      <p id="idleError" role="status" hidden></p>
+      <div class="scan-actions">
+        <span id="scanCount"></span>
+        <button id="scanImages">Pindai sekarang</button>
+      </div>
+      <progress id="scanProgress" aria-label="Kemajuan analisis gambar" hidden></progress>
+      <p id="ocrStatus" role="status"></p>
+      <h3>Postingan offline</h3>
+      <p>Pilih ⋯ → Simpan offline di kartu untuk menyimpan teks dan gambar yang sudah tersedia. Video hanya menyertakan pratinjau jika ada.</p>
+      <label class="option">
+        <span><b id="postPhotosLabel">Arsipkan foto lebih tajam</b><small id="postPhotosHelp">Otomatis simpan salinan saat Facebook atau Threads menyediakan foto lebih besar, hingga 1.600 piksel. Berlaku untuk foto baru.</small></span>
+        <input type="checkbox" role="switch" id="postPhotos" aria-labelledby="postPhotosLabel" aria-describedby="postPhotosHelp">
+      </label>
+      <label class="option">Batas salinan postingan
+        <select id="postLimit"><option value="25">25 MiB</option><option value="50" selected>50 MiB</option><option value="100">100 MiB</option></select>
+      </label>
+      <progress id="postMeter" aria-label="Ruang salinan postingan"></progress>
+      <p id="postUsageInfo"></p>
+      <p id="postWarning" role="status"></p>
+      <details id="postManager"><summary>Kelola salinan</summary><div id="postList"></div></details>
+      <h3>Penyimpanan lokal</h3>
+      <p id="usage"></p>
+      <p id="mediaUsage"></p>
+      <p id="articleUsage"></p>
+      <p id="transcriptUsage"></p>
+      <progress id="quota" hidden aria-label="Penggunaan penyimpanan lokal"></progress>
+      <p id="storageInfo"></p>
+        <p>Untuk Lama tak dibuka, Loot mencatat waktu terakhir tiap tautan dibuka lewat Loot. Waktu ini hanya tersimpan di profil ini dan tidak masuk cadangan.</p>
+      <button id="backupFirst">Unduh cadangan koleksi</button>
+      <p id="backupStatus" role="status"></p>
+      <h3 class="warning">Zona Berbahaya</h3>
+      <p>Semua kartu aktif akan masuk Sampah selama 30 hari, termasuk yang tidak terlihat karena filter. Simpanan asli di platform tetap aman.</p>
+      <button id="clear" class="danger">Hapus semua</button>
+    </div>
+    <div id="platformSources" hidden>
+      <div id="importTabs" role="tablist" aria-label="Pilih media sosial">
+        <button role="tab" id="igSyncToggle" aria-controls="igSyncSlot" aria-selected="true">Instagram</button>
+        <button role="tab" id="ttSyncToggle" aria-controls="ttSyncSlot" aria-selected="false" tabindex="-1">TikTok</button>
+        <button role="tab" id="ytSyncToggle" aria-controls="ytSyncSlot" aria-selected="false" tabindex="-1">YouTube</button>
+        <button role="tab" id="xSyncToggle" aria-controls="xSyncSlot" aria-selected="false" tabindex="-1" aria-label="X / Twitter">X</button>
+      </div>
+      <div id="igSyncSlot" class="source-slot" role="tabpanel" aria-labelledby="igSyncToggle" hidden>
+        <h3>Postingan dan Reel tersimpan</h3>
+        <ol>
+          <li>Di Instagram, buka <a href="https://accountscenter.instagram.com/info_and_permissions/" target="_blank" rel="noopener noreferrer">Pusat Akun ↗</a> → Informasi dan izin Anda → <strong>Ekspor informasi Anda</strong>.</li>
+          <li>Buat ekspor untuk profil Instagram ke perangkat. Pilih <strong>Tersimpan</strong>, rentang tanggal, dan format <strong>JSON</strong>.</li>
+          <li>Unduh dan ekstrak ZIP. Pilih file seperti <strong>saved_posts.json</strong> di bawah untuk langsung mengimpor.</li>
+        </ol>
+      </div>
+      <div id="ttSyncSlot" class="source-slot" role="tabpanel" aria-labelledby="ttSyncToggle" hidden>
+        <h3>Favorit TikTok</h3>
+        <ol>
+          <li>Di aplikasi TikTok, buka Profil → ☰ → Pengaturan dan privasi → Akun → <a href="https://support.tiktok.com/id/account-and-privacy/personalized-ads-and-data/requesting-your-data" target="_blank" rel="noopener noreferrer">Unduh data Anda ↗</a>.</li>
+          <li>Minta data yang mencakup <strong>Favorit</strong> dalam format <strong>JSON</strong>. Setelah siap, unduh dan ekstrak ZIP di komputer.</li>
+          <li>Pilih file JSON yang memuat <strong>Favorite Videos</strong>. Periksa jumlahnya, lalu klik <strong>Impor ke Koleksi</strong>.</li>
+        </ol>
+      </div>
+      <div id="ytSyncSlot" class="source-slot" role="tabpanel" aria-labelledby="ytSyncToggle" hidden>
+        <h3>Playlist dan Tonton nanti</h3>
+        <ol>
+          <li>Di <a href="https://takeout.google.com/" target="_blank" rel="noopener noreferrer">Google Takeout ↗</a>, batalkan semua pilihan lalu centang <strong>YouTube dan YouTube Music</strong>.</li>
+          <li>Pilih data <strong>playlist</strong> dan buat ekspor. Unduh arsip saat siap, lalu ekstrak ZIP.</li>
+          <li>Pilih hingga 10 file CSV berisi <strong>Video ID</strong> untuk langsung mengimpor. Gunakan <strong>Watch later-videos.csv</strong> jika tersedia.</li>
+        </ol>
+      </div>
+      <div id="xSyncSlot" class="source-slot" role="tabpanel" aria-labelledby="xSyncToggle" hidden>
+        <h3>Markah X / Twitter</h3>
+        <ol>
+          <li>Buka <a href="https://x.com/i/bookmarks" target="_blank" rel="noopener noreferrer">Markah X ↗</a> di akun yang kamu pakai di HP.</li>
+          <li>Di postingan yang kamu pilih, klik <strong>Bagikan → Salin tautan</strong>.</li>
+          <li>Tempel satu tautan per baris, lalu klik <strong>Impor tautan</strong>.</li>
+        </ol>
+      </div>
+      <p class="import-footnote">Loot membaca file di perangkat ini dan melewati simpanan yang sudah ada atau pernah kamu hapus.</p>
+    </div>
+  </dialog>
+  <dialog id="topicDialog" aria-labelledby="topicTitle">
+    <form method="dialog">
+      <h2 id="topicTitle">Ubah topik</h2>
+      <p id="topicPost"></p>
+      <div id="choices"></div>
+      <div class="actions">
+        <button value="auto">Otomatis</button>
+        <button value="cancel">Batal</button>
+        <button value="apply" class="primary">Simpan</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="pick" aria-label="Acak">
+    <form method="dialog"><div id="pickCard"></div>
+      <div class="actions">
+        <button>Tutup</button>
+        <button type="button" id="again" class="primary">Acak lagi</button>
+      </div>
+    </form>
+  </dialog>
+  <script src="src/ui/shared/theme.js"></script>
+  <script src="src/core/site-scripts.js"></script>
+  <script src="src/ui/shared/source-settings.js"></script>
+  <script src="src/platforms/youtube/youtube.js"></script>
+  <script src="src/platforms/instagram/instagram.js"></script>
+  <script src="src/platforms/x/x-post.js"></script>
+  <script src="src/platforms/tiktok/tiktok.js"></script>
+  <script src="src/core/scan.js"></script>
+  <script src="src/core/card-links.js"></script>
+  <script src="src/core/offline.js"></script>
+  <script src="src/core/transcripts.js"></script>
+  <script src="src/core/media.js"></script>
+  <script src="src/core/backup.js"></script>
+  <script src="src/intelligence/discovery.js"></script>
+  <script src="src/intelligence/semantic.js"></script>
+  <script src="src/intelligence/smart.js"></script>
+  <script src="src/content/highlight.js"></script>
+  <script src="src/ui/shared/images.js"></script>
+  <script src="src/ui/library/card-window.js"></script>
+  <script src="src/intelligence/summary.js"></script>
+  <script src="src/intelligence/selection-summary.js"></script>
+  <script src="src/ui/library/selection-summary-dialog.js"></script>
+  <script src="src/ui/library/library-transcripts.js"></script>
+  <script src="src/ui/library/library-collections.js"></script>
+  <script src="src/ui/library/library-explore.js"></script>
+  <script src="src/ui/library/library-language.js"></script>
+  <script src="src/ui/library/library-asr.js"></script>
+  <script src="src/ui/library/library-offline.js"></script>
+  <script src="src/ui/library/library.js"></script>
+  <script src="src/ui/library/image-import.js"></script>
+  <script src="src/platforms/instagram/ig-sync.js"></script>
+  <script src="src/platforms/instagram/ig-sync-ui.js"></script>
+  <script src="src/platforms/tiktok/tt-sync-parser.js"></script>
+  <script src="src/platforms/tiktok/tt-sync-ui.js"></script>
+  <script src="src/platforms/youtube/yt-sync.js"></script>
+  <script src="src/platforms/youtube/yt-sync-ui.js"></script>
+  <script src="src/platforms/x/x-sync-ui.js"></script>
+</body>
+</html>

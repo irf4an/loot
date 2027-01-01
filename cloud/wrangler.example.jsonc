@@ -1,0 +1,27 @@
+{
+  "name": "loot-self-hosted",
+  "main": "self-hosted.mjs",
+  "compatibility_date": "2027-01-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": {
+    "enabled": false
+  },
+  "vars": {
+    "EXTENSION_IDS": "replace-with-generated-extension-id",
+    "PUBLIC_ORIGIN": "https://sync.example.org"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "loot-self-hosted",
+      "database_id": "replace-with-d1-uuid"
+    }
+  ],
+  "routes": [
+    {
+      "pattern": "sync.example.org",
+      "custom_domain": true
+    }
+  ]
+}

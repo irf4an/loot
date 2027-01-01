@@ -1,0 +1,4 @@
+# These packaged assets must match their npm sources byte for byte.
+/assets/ocr/* -text
+/assets/vision/* -text
+/assets/potion.bin -text

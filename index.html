@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Loot</title>
+  <link rel="stylesheet" href="src/ui/popup/popup.css">
+  <link rel="stylesheet" href="src/ui/shared/images.css">
+</head>
+<body>
+  <header>
+    <h1>Loot<span>.</span></h1>
+    <span id="total"></span>
+    <button id="captureToggle" aria-controls="capturePanel" aria-expanded="false" aria-label="Simpan ke Loot" title="Simpan ke Loot">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path id="captureIcon" d="M12 5v14M5 12h14"/></svg>
+      <span>Simpan</span>
+    </button>
+    <section id="capturePanel" aria-label="Simpan ke Loot" hidden>
+      <div id="captureActions">
+        <button id="savePage"><span>Halaman ini</span><small id="pageShortcut"></small></button>
+        <div id="shortcutHelp" hidden>
+          <span id="shortcutReason"></span>
+          <button id="fixShortcut" type="button"></button>
+        </div>
+        <button id="saveTime" hidden><span>Simpan posisi video</span><small id="savedTime"></small></button>
+        <button id="saveArea">Pilih area layar</button>
+        <button id="chooseTabs">Pilih beberapa tab <span aria-hidden="true">›</span></button>
+      </div>
+      <div id="tabPicker" hidden>
+        <label><input id="pickAllTabs" type="checkbox"> Semua tab baru di jendela ini</label>
+        <div id="tabOptions"></div>
+        <div class="picker-actions">
+          <button id="cancelTabs">Kembali</button>
+          <button id="saveTabs" disabled>Simpan</button>
+        </div>
+      </div>
+      <div id="captureResult" role="status"></div>
+    </section>
+    <button id="syncToggle" aria-controls="syncPanel" aria-expanded="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4v6h-6M3 20v-6h6M4 9a8.5 8.5 0 0 1 14-3l3 4M3 14l3 4a8.5 8.5 0 0 0 14-3"/></svg>
+      <span id="syncLabel">Sync</span>
+      <span id="syncNotice" hidden aria-hidden="true">!</span>
+      <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+    </button>
+    <div id="syncPanel" role="group" aria-label="Sinkronisasi" hidden>
+      <section id="sync" class="sync" aria-label="Facebook">
+        <div class="platform">
+          <div><strong>Facebook</strong><span id="status" role="status"></span></div>
+          <button id="check" title="Cek simpanan Facebook terbaru">Cek<span class="sr-only"> Facebook</span></button>
+          <button id="facebookSavedTab" title="Cek Tersimpan Facebook lewat tab sementara" hidden>Cek<span class="sr-only"> Facebook lewat tab sementara</span></button>
+        </div>
+        <button class="open-saved" id="facebookImages" hidden>Izinkan gambar Meta</button>
+      </section>
+      <section id="threadsSync" class="sync" aria-label="Threads">
+        <div class="platform">
+          <div><strong>Threads</strong><span id="threadsStatus" role="status"></span></div>
+          <button id="threadsCheck" title="Cek Tersimpan Threads lewat tab sementara jika diperlukan">Cek<span class="sr-only"> Threads</span></button>
+        </div>
+        <button class="open-saved" id="threadsImages" hidden>Izinkan gambar Meta</button>
+        <button class="open-saved" id="threadsTop" hidden></button>
+      </section>
+      <div id="nativeSync" hidden>
+        <strong id="nativeSource" class="sr-only"></strong>
+        <span id="nativeStatus" role="status"></span>
+      </div>
+      <div id="syncError" role="alert"></div>
+      <button id="openSchedules" aria-controls="syncSchedules" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        Jadwal otomatis
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
+      <div id="syncSchedules" hidden>
+        <button id="backToChecks">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 5-7 7 7 7M3 12h18"/></svg>
+          Kembali ke Sync
+        </button>
+        <label>Facebook<select id="startup" aria-label="Jadwal sync Facebook" title="Jadwal berkala juga mengecek saat browser dibuka. Sync aktif membantu mencari tautan Facebook."></select></label>
+        <label>Threads<select id="threadsStartup" aria-label="Jadwal sync Threads" title="Jadwal berkala juga mengecek saat browser dibuka."></select></label>
+      </div>
+    </div>
+  </header>
+  <div class="search" role="search">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+    <input id="search" type="search" placeholder="Cari di semua simpanan…" aria-label="Cari simpanan" aria-keyshortcuts="/">
+    <button id="semanticToggle" type="button" aria-label="Pencarian AI lokal" hidden>AI lokal</button>
+    <kbd>/</kbd>
+  </div>
+  <div id="listInfo">
+    <span id="listLabel" role="status"></span>
+    <select id="sourceFilter" aria-label="Filter sumber" aria-controls="list" hidden>
+      <option value="">Semua sumber</option>
+    </select>
+    <button id="back" hidden>Kembali ke daftar</button>
+  </div>
+  <main id="list" aria-labelledby="listLabel"></main>
+  <div id="error" role="alert"></div>
+  <section id="articleCapture" aria-label="Artikel offline" hidden>
+    <div>
+      <button id="saveArticle" disabled>Simpan artikel offline</button>
+      <span id="articleStatus" role="status"></span>
+    </div>
+  </section>
+  <footer>
+    <a class="library-link" href="library.html" target="_blank" rel="noopener">Buka koleksi
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg>
+    </a>
+    <button id="quickRandom" disabled>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h2c6 0 7 12 13 12h3m-3-3 3 3-3 3M3 18h2c2 0 3-1 5-4m4-8h7m-3-3 3 3-3 3"/></svg>
+      <span id="randomLabel">Acak</span>
+    </button>
+  </footer>
+  <script src="src/ui/shared/theme.js"></script>
+  <script src="src/core/site-scripts.js"></script>
+  <script src="src/ui/shared/source-settings.js"></script>
+  <script src="src/platforms/youtube/youtube.js"></script>
+  <script src="src/platforms/instagram/instagram.js"></script>
+  <script src="src/platforms/x/x-post.js"></script>
+  <script src="src/platforms/tiktok/tiktok.js"></script>
+  <script src="src/core/scan.js"></script>
+  <script src="src/core/offline.js"></script>
+  <script src="src/core/media.js"></script>
+  <script src="src/intelligence/discovery.js"></script>
+  <script src="src/intelligence/semantic.js"></script>
+  <script src="src/content/highlight.js"></script>
+  <script src="src/ui/shared/images.js"></script>
+  <script src="src/background/quick-menu.js"></script>
+  <script src="src/ui/popup/popup.js"></script>
+</body>
+</html>

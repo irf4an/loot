@@ -1,0 +1,23 @@
+      <section id="cloudPanel" aria-labelledby="cloudTitle">
+        <h3 id="cloudTitle">Cloud Sync</h3>
+        <p>Server pilihanmu · __SYNC_ORIGIN__</p>
+        <p id="cloudIntro">Mode lokal · Tanpa akun</p>
+        <strong id="cloudEmail" hidden></strong>
+        <p id="cloudInfo">Hubungkan Google untuk melanjutkan koleksi di perangkat lain. Kamu bisa tetap memakai Loot tanpa akun.</p>
+        <details>
+          <summary>Data dan privasi</summary>
+          <p>Kartu, gambar, catatan, koleksi, favorit, transkrip dan salinan offline ikut disinkronkan. Riwayat buka, pengaturan dan sesi media sosial tetap di perangkat ini.</p>
+          <p>Data disimpan di Cloudflare D1, hingga 50 MiB per akun. Pengelola layanan dapat membaca data. Tidak ada enkripsi ujung ke ujung.</p>
+          <p>Loot memeriksa perubahan saat browser dibuka dan tiap 5 menit. Menghapus kartu juga memindahkannya ke Sampah perangkat lain. Keluar menghentikan sync dan menyisakan salinan lokal serta cloud.</p>
+        </details>
+        <p id="cloudLast" hidden></p>
+        <div class="cloudActions">
+          <button id="cloudLogin" disabled>Hubungkan Google</button>
+          <button id="cloudEnable" class="primary" hidden>Aktifkan Cloud Sync</button>
+          <button id="cloudSync" class="primary" hidden>Sinkronkan sekarang</button>
+          <button id="cloudPause" hidden>Jeda</button>
+          <button id="cloudLogout" hidden>Keluar</button>
+        </div>
+        <p id="cloudStatus" role="status"></p>
+        <div id="cloudConflicts" hidden><strong>Perubahan berbeda</strong><div id="cloudChoices"></div></div>
+      </section>

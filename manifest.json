@@ -1,0 +1,41 @@
+{
+  "manifest_version": 3,
+  "name": "Loot",
+  "version": "0.35.0",
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+  },
+  "description": "Simpan halaman, kutipan, gambar dan postingan ke koleksi lokal tanpa akun.",
+  "permissions": [
+    "storage",
+    "activeTab",
+    "alarms",
+    "offscreen",
+    "contextMenus",
+    "favicon",
+    "scripting"
+  ],
+  "optional_permissions": [
+    "idle",
+    "bookmarks"
+  ],
+  "background": {
+    "service_worker": "worker.js"
+  },
+  "action": {
+    "default_popup": "index.html",
+    "default_title": "Koleksi Loot"
+  },
+  "commands": {
+    "save-page": {
+      "suggested_key": {
+        "default": "Alt+Shift+S"
+      },
+      "description": "Simpan halaman aktif ke Loot"
+    }
+  },
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://*/*"
+  ]
+}

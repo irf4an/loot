@@ -1,0 +1,38 @@
+{
+  "name": "loot",
+  "version": "1.0.0",
+  "description": "Loot · koleksi lokal tanpa akun",
+  "private": true,
+  "scripts": {
+    "ocr:assets": "node scripts/ocr-assets.cjs",
+    "vision:assets": "node scripts/vision-assets.cjs",
+    "roadmap": "node scripts/project.cjs roadmap",
+    "next": "node scripts/project.cjs next",
+    "agents": "node scripts/project.cjs agents",
+    "verify": "node scripts/project.cjs verify",
+    "test": "node --test",
+    "benchmark": "node scripts/search-benchmark.cjs",
+    "benchmark:collection": "node scripts/collection-benchmark.cjs",
+    "benchmark:ux": "node scripts/ocr-benchmark.cjs --ux",
+    "benchmark:ocr": "node scripts/ocr-benchmark.cjs",
+    "check": "npm run verify && npm test",
+    "qa:source": "node scripts/ocr-benchmark.cjs --smoke . --quick --source",
+    "qa:zip": "node scripts/project.cjs qa-zip --quick",
+    "qa:self-hosted": "node scripts/project.cjs qa-self-hosted",
+    "self-hosted": "node scripts/project.cjs self-hosted",
+    "package": "npm run check && node scripts/project.cjs package"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "type": "commonjs",
+  "devDependencies": {
+    "@tensorflow-models/mobilenet": "2.1.1",
+    "@tensorflow/tfjs": "4.22.0",
+    "@tesseract.js-data/eng": "1.0.0",
+    "@tesseract.js-data/ind": "1.0.0",
+    "fake-indexeddb": "6.2.4",
+    "jsdom": "^29.1.1",
+    "tesseract.js-core": "7.0.0"
+  }
+}
